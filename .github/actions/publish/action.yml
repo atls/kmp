@@ -3,11 +3,11 @@ description: Reusable publish action
 
 inputs:
   appId:
-    required: true
-    description: "App ID for committing and pushing"
+    required: false
+    description: GitHub App ID for callers that use an installation token for checkout
   appSecret:
-    description: "App secret"
-    required: true
+    required: false
+    description: Private key for callers that use an installation token for checkout
   githubToken:
     description: "github token"
     required: true
@@ -17,6 +17,7 @@ runs:
 
   steps:
     - uses: actions/create-github-app-token@v1
+      if: inputs.appId != '' || inputs.appSecret != ''
       id: app-token
       with:
         app-id: ${{ inputs.appId }}
@@ -25,7 +26,8 @@ runs:
     - name: Checkout
       uses: actions/checkout@v4
       with:
-        token: ${{ steps.app-token.outputs.token }}
+        token: ${{ steps.app-token.outputs.token || github.token }}
+        persist-credentials: ${{ steps.app-token.outputs.token != '' }}
         ref: master
         fetch-depth: 0
 
