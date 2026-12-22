@@ -25,8 +25,7 @@ jobs:
     uses: atls/shared/.github/workflows/multiplatform-version.yaml@master
     permissions: write-all
     secrets:
-      appSecret: ${{ secrets.ATLANTIS_SUPER_BOT_PRIVATE_KEY }}
       githubToken: ${{ secrets.GITHUB_TOKEN }}
     with:
-      appId: ${{ vars.ATLANTIS_SUPER_BOT_APP_ID }}
+      jetfire: true
       reviewerUsername: iwwwanow
