@@ -8,25 +8,32 @@ on:
       - ".github/**"
   workflow_dispatch:
 
+concurrency:
+  group: kmp-version
+  cancel-in-progress: false
+
 jobs:
   find-release-commit:
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     uses: atls/shared/.github/workflows/release-commit-finder.yaml@master
+    permissions:
+      contents: read
     with:
       commitMessage: "feat(release): version"
-    secrets:
-      githubToken: ${{ secrets.GITHUB_TOKEN }}
+      cancelRunIfFound: false
 
   bump-version:
     needs: find-release-commit
     if: |
-      github.event_name == 'workflow_dispatch' || (
-        github.event_name == 'push' &&
-        needs.find-release-commit.outputs.hasCommit == 'false')
+      github.ref == 'refs/heads/master' && (
+        github.event_name == 'workflow_dispatch' || (
+          github.event_name == 'push' &&
+          !contains(fromJSON('[174092099,370897309]'), fromJSON(github.actor_id)) &&
+          needs.find-release-commit.outputs.hasCommit == 'false'))
     uses: atls/shared/.github/workflows/multiplatform-version.yaml@master
-    permissions: write-all
-    secrets:
-      appSecret: ${{ secrets.ATLANTIS_SUPER_BOT_PRIVATE_KEY }}
-      githubToken: ${{ secrets.GITHUB_TOKEN }}
+    permissions:
+      contents: read
+      id-token: write
     with:
-      appId: ${{ vars.ATLANTIS_SUPER_BOT_APP_ID }}
+      jetfire: true
       reviewerUsername: iwwwanow
